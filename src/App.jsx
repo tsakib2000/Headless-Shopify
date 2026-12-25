@@ -7,7 +7,7 @@ import AppRoutes from './routes/AppRoutes.jsx'
 export default function App() {
   return (
     <CartProvider>
-      <a className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-surface focus:p-3" href="#main-content">
+      <a className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground" href="#main-content">
         Skip to content
       </a>
       <StoreHeader />

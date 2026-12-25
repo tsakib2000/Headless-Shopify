@@ -1,5 +1,7 @@
+import { ArrowRight, Loader2 } from 'lucide-react'
 import { useState } from 'react'
-import { useCart } from '../cart/useCart.js'
+import { useCart } from '@/cart/useCart.js'
+import { Button } from '@/components/ui/button'
 
 export default function CheckoutButton() {
   const { cart, busy, checkingOut, startCheckout } = useCart()
@@ -18,15 +20,10 @@ export default function CheckoutButton() {
 
   return (
     <div>
-      <button
-        className="shop-action w-full cursor-pointer disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
-        type="button"
-        disabled={busy || !cart?.totalQuantity}
-        onClick={openCheckout}
-      >
-        {checkingOut ? 'Opening checkout…' : 'Checkout'}
-      </button>
-      {error && <p role="alert" className="mt-2 text-sm text-red-800">{error}</p>}
+      <Button size="lg" className="w-full" disabled={busy || !cart?.totalQuantity} onClick={openCheckout}>
+        {checkingOut ? <><Loader2 className="animate-spin" /> Opening checkout…</> : <>Checkout <ArrowRight /></>}
+      </Button>
+      {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import path from 'node:path'
 import express from 'express'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -14,6 +15,9 @@ export default defineConfig(({ mode }) => {
   }))
 
   return {
+    resolve: {
+      alias: { '@': path.resolve(import.meta.dirname, 'src') },
+    },
     plugins: [
       react(),
       tailwindcss(),

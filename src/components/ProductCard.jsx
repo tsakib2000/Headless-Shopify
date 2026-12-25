@@ -1,4 +1,20 @@
-import { formatMoney } from '../lib/formatMoney.js'
+import { ArrowUpRight } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import { formatMoney } from '@/lib/formatMoney.js'
+
+export function ProductCardSkeleton() {
+  return (
+    <div className="overflow-hidden rounded-2xl border bg-card" aria-hidden="true">
+      <Skeleton className="aspect-square rounded-none" />
+      <div className="space-y-2 p-4">
+        <Skeleton className="h-3 w-1/3" />
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="mt-4 h-4 w-1/4" />
+      </div>
+    </div>
+  )
+}
 
 export default function ProductCard({
   title,
@@ -14,26 +30,34 @@ export default function ProductCard({
   const priceLabel = Number(price) === Number(maxPrice) ? formattedPrice : `From ${formattedPrice}`
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface group-hover:border-brand">
-      <div className="relative aspect-square overflow-hidden border-b border-line bg-subtle sm:aspect-[1.2]">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-colors duration-300 group-hover:border-primary/40">
+      <div className="relative p-2">
+        <div className="product-plinth relative aspect-square overflow-hidden rounded-xl">
         {imageUrl ? (
           <img
-            className="size-full bg-surface object-contain p-2 motion-safe:transition-transform motion-safe:group-hover:scale-[1.04] sm:p-3"
+            className="size-full object-contain p-5 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
             src={imageUrl}
             alt={imageAlt || title}
             loading="lazy"
           />
         ) : (
-          <div className="grid size-full place-items-center bg-linear-to-br from-subtle to-[#e1e9ff] text-center text-xs text-muted" aria-hidden="true">
+          <div className="grid size-full place-items-center text-xs text-zinc-500" aria-hidden="true">
             Image unavailable
           </div>
         )}
-        {soldOut && <span className="absolute top-2 left-2 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold">Sold out</span>}
+        </div>
+        {soldOut && <Badge variant="secondary" className="absolute top-4 left-4">Sold out</Badge>}
+        <span
+          aria-hidden="true"
+          className="absolute top-4 right-4 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition-all duration-300 group-hover:opacity-100 motion-safe:translate-y-1 motion-safe:group-hover:translate-y-0"
+        >
+          <ArrowUpRight className="size-4" />
+        </span>
       </div>
-      <div className="flex flex-1 flex-col px-3 py-4 sm:p-4">
-        {category && <p className="mb-1.5 text-xs font-medium text-muted">{category}</p>}
-        <h2 className="font-display text-base leading-tight font-bold tracking-[-0.035em] [overflow-wrap:anywhere] group-hover:text-brand sm:text-lg">{title}</h2>
-        <p className="mt-auto pt-3 text-sm font-semibold sm:text-base">{priceLabel}</p>
+      <div className="flex flex-1 flex-col px-4 pt-2 pb-4">
+        {category && <p className="eyebrow mb-1.5">{category}</p>}
+        <h2 className="font-display leading-snug font-medium tracking-tight [overflow-wrap:anywhere] sm:text-lg">{title}</h2>
+        <p className="mt-auto pt-3 text-sm font-semibold tabular-nums">{priceLabel}</p>
       </div>
     </article>
   )

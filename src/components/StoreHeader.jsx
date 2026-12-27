@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import BrandMark from './BrandMark.jsx'
 import HeaderMenu from './HeaderMenu.jsx'
+import MobileMenu from './MobileMenu.jsx'
 
 function useScrolled() {
   const [scrolled, setScrolled] = useState(false)
@@ -34,8 +35,8 @@ export default function StoreHeader() {
         scrolled ? 'bg-ink/88 backdrop-blur-xl' : 'border-transparent bg-transparent',
       )}
     >
-      <div className="page-width grid grid-cols-[1fr_auto] items-center gap-x-4 md:h-full md:grid-cols-[1fr_auto_1fr]">
-        <Link to="/" className="inline-flex w-fit items-center gap-2.5 py-3 md:py-0" aria-label="Circuit Harbor home">
+      <div className="page-width grid h-full grid-cols-[1fr_auto] items-center gap-x-4 lg:grid-cols-[1fr_auto_1fr]">
+        <Link to="/" className="inline-flex w-fit items-center gap-2.5" aria-label="Circuit Harbor home">
           <BrandMark />
           <span className="font-display text-lg leading-none font-semibold tracking-[-0.04em] whitespace-nowrap">
             Circuit Harbor
@@ -43,19 +44,19 @@ export default function StoreHeader() {
         </Link>
 
         <nav
-          className="col-span-2 row-start-2 -mx-1 flex items-center gap-1 overflow-x-auto pb-2.5 md:col-span-1 md:col-start-2 md:row-start-1 md:mx-0 md:rounded-full md:border md:border-white/12 md:bg-white/5 md:p-1"
+          className="hidden items-center gap-1 rounded-full border border-white/12 bg-white/5 p-1 lg:flex"
           aria-label="Main navigation"
         >
           <HeaderMenu />
         </nav>
 
-        <div className="col-start-2 row-start-1 flex items-center gap-1.5 justify-self-end md:col-start-3">
+        <div className="flex items-center gap-0.5 justify-self-end sm:gap-1.5">
           <Button asChild variant="ghost" size="icon" className="text-foreground/80 hover:bg-white/12! hover:text-foreground">
             <Link to="/shop#catalog-search" aria-label="Search products">
               <Search />
             </Link>
           </Button>
-          <Button asChild variant="ghost" className="px-2.5! text-foreground/80 hover:bg-white/12! hover:text-foreground sm:px-3!">
+          <Button asChild variant="ghost" className="hidden px-2.5! sm:inline-flex text-foreground/80 hover:bg-white/12! hover:text-foreground sm:px-3!">
             {signedIn ? (
               <Link to="/account" aria-label="Your account"><UserRound /><span className="hidden sm:inline">Account</span></Link>
             ) : (
@@ -79,6 +80,7 @@ export default function StoreHeader() {
               {quantity}
             </span>
           </Button>
+          <MobileMenu />
         </div>
       </div>
     </header>

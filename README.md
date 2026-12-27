@@ -53,6 +53,7 @@ These load from Shopify on each visit, so edits show after a page refresh with n
 - Footer: the menus with handles `footer` and `customer-account-main-menu`, plus every written policy (Settings > Policies). Renaming a menu is fine; changing its handle is not.
 - `/collections` and `/collections/<handle>`: collections published to this storefront's sales channel.
 - `/pages/<handle>`, including `/pages/contact`: Online Store > Pages.
+- The contact form is stored by Netlify Forms: enable form detection under Forms in Netlify, then redeploy. Add an email notification there to receive messages.
 - `/policies/<handle>`: Settings > Policies.
 
 `shopify-theme/snippets/headless-redirect.liquid` sends Shopify theme pages to this site. When it changes, copy it to the live theme after this site is deployed.

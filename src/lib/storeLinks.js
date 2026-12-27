@@ -1,11 +1,14 @@
 const storeHost = import.meta.env.VITE_SHOPIFY_STORE_DOMAIN?.trim().toLowerCase()
 
+/** "#" is what Shopify admin users enter for a menu item with no page. Shopify returns it as "https://<store>#". */
+const isPlaceholder = (link) => link === '#' || /^https?:\/\/[^/?#]+\/?#$/i.test(link)
+
 /**
  * Turns a link from Shopify admin into { to } for a page on this site, or { href } for
- * anything else. Links to the Online Store always become pages on this site.
+ * anything else, or null when it leads nowhere. Links to the Online Store always become pages on this site.
  */
 export function resolveStoreLink(link) {
-  if (!link) return null
+  if (!link || isPlaceholder(link)) return null
   // In-page anchors, mailto: and tel: links are already correct.
   if (link.startsWith('#') || /^(mailto|tel):/i.test(link)) return { href: link }
   if (!URL.canParse(link, `https://${storeHost}`)) return null

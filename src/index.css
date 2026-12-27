@@ -10,7 +10,7 @@
   scrollbar-color: oklch(0.36 0.02 265) transparent;
   --radius: 0.875rem;
 
-  --header-height: 6.5rem;
+  --header-height: 4rem;
 
   --ink: oklch(0.112 0.009 265);
   --background: oklch(0.152 0.012 265);
@@ -32,11 +32,6 @@
   --border: oklch(0.85 0.04 265 / 11%);
   --input: oklch(0.85 0.04 265 / 16%);
   --ring: oklch(0.93 0.21 121 / 70%);
-}
-
-/* From md up the header is a single row. */
-@media (width >= 48rem) {
-  :root { --header-height: 4rem; }
 }
 
 @theme inline {

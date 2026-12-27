@@ -1,14 +1,7 @@
 import express from 'express'
+import { hasAccountSession } from './accountRouter.js'
+import { readCookie } from './cookies.js'
 import { createShopifyCartClient } from './shopifyCart.js'
-
-function readCartCookie(header, name) {
-  const entry = header?.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${name}=`))
-  try {
-    return entry ? decodeURIComponent(entry.slice(name.length + 1)) : null
-  } catch {
-    return null
-  }
-}
 
 function shopifyMessage(issues, cartId) {
   const key = cartId?.split('?key=')[1]
@@ -31,7 +24,7 @@ export function createCartRouter(config, { secure = false } = {}) {
   router.use(express.json({ limit: '4kb' }))
 
   router.get('/', async (request, response) => {
-    const cartId = readCartCookie(request.headers.cookie, cookieName)
+    const cartId = readCookie(request.headers.cookie, cookieName)
     const snapshot = cartId ? await shopify.readPage(cartId) : null
     const cart = snapshot ? await shopify.toPublicCart(snapshot) : null
     if (cartId && !cart) response.clearCookie(cookieName, cookieOptions)
@@ -40,7 +33,7 @@ export function createCartRouter(config, { secure = false } = {}) {
 
   router.post('/', async (request, response) => {
     const { action, merchandiseId, lineId, quantity } = request.body ?? {}
-    const cartId = readCartCookie(request.headers.cookie, cookieName)
+    const cartId = readCookie(request.headers.cookie, cookieName)
 
     if (action === 'checkout') {
       const cart = cartId ? await shopify.readCheckout(cartId) : null
@@ -53,7 +46,9 @@ export function createCartRouter(config, { secure = false } = {}) {
       if (url?.protocol !== 'https:' || url.username || url.password) {
         return response.status(502).json({ error: 'Shopify could not open checkout. Please try again.' })
       }
-      return response.json({ checkoutUrl: cart.checkoutUrl })
+      // Signed-in customers stay signed in at checkout.
+      if (hasAccountSession(request.headers.cookie, secure)) url.searchParams.set('sso', 'silent')
+      return response.json({ checkoutUrl: url.href })
     }
 
     const validQuantity = Number.isInteger(quantity) && quantity >= 1 && quantity <= 2147483647

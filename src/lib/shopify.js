@@ -1,9 +1,6 @@
 import { requestStorefront } from './storefrontRequest.js'
 
-const productsQuery = `
-  query ShopProducts($after: String) {
-    products(first: 100, after: $after) {
-      nodes {
+export const productCardFields = `
         id
         handle
         title
@@ -17,7 +14,12 @@ const productsQuery = `
           minVariantPrice { amount currencyCode }
           maxVariantPrice { amount }
         }
-      }
+`
+
+const productsQuery = `
+  query ShopProducts($after: String) {
+    products(first: 100, after: $after) {
+      nodes { ${productCardFields} }
       pageInfo {
         hasNextPage
         endCursor
@@ -60,14 +62,22 @@ const productDetailsQuery = `
   }
 `
 
-function fetchStorefront(query, variables, signal) {
+const newsletterMutation = `
+  mutation SubscribeToNewsletter($email: String!) {
+    customerEmailMarketingSubscribe(email: $email) {
+      customerUserErrors { code }
+    }
+  }
+`
+
+export function fetchStorefront(query, variables, signal, version) {
   return requestStorefront({
     domain: import.meta.env.VITE_SHOPIFY_STORE_DOMAIN,
     token: import.meta.env.VITE_SHOPIFY_STOREFRONT_PUBLIC_TOKEN,
-  }, query, variables, signal)
+  }, query, variables, signal, version)
 }
 
-function nextPageCursor({ hasNextPage, endCursor }, previousCursor) {
+export function nextPageCursor({ hasNextPage, endCursor }, previousCursor) {
   if (!hasNextPage) return null
   if (!endCursor || endCursor === previousCursor) {
     throw new Error('Shopify could not return the next page.')
@@ -106,4 +116,17 @@ export async function fetchProductByHandle(handle, signal) {
   }
 
   return { ...details, variants }
+}
+
+/** Subscribes an email address to marketing. Returns a message to show, or '' on success. */
+export async function subscribeToNewsletter(email, signal) {
+  // Shopify only offers this mutation on the unstable API version so far. Move it to a
+  // dated version once it is released there.
+  const { customerEmailMarketingSubscribe: result } = await fetchStorefront(newsletterMutation, { email }, signal, 'unstable')
+  const codes = result.customerUserErrors.map(({ code }) => code)
+
+  // An address that is already on the list needs nothing more from the visitor.
+  if (codes.every((code) => code === 'TAKEN')) return ''
+  if (codes.includes('INVALID')) return 'Enter a valid email address, like you@example.com.'
+  throw new Error('Shopify could not subscribe this email address.')
 }

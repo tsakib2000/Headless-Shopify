@@ -1,76 +1,43 @@
-import { ArrowRight } from 'lucide-react'
 import { motion, useInView } from 'motion/react'
-import { useRef, useState } from 'react'
-import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { useRef } from 'react'
+import { useNavigation } from '@/content/useNavigation.js'
 import { Separator } from '@/components/ui/separator'
 import BrandMark from './BrandMark.jsx'
-
-const columns = [
-  {
-    title: 'Shop',
-    links: [
-      { label: 'All tech', to: '/shop' },
-      { label: 'Phones', to: '/shop?category=phones' },
-      { label: 'Drones', to: '/shop?category=drones' },
-      { label: 'Audio', to: '/shop?category=audio' },
-      { label: 'Desk tech', to: '/shop?category=desk%20tech' },
-    ],
-  },
-  {
-    title: 'Store',
-    links: [
-      { label: 'About', to: '/about' },
-      { label: 'Your cart', to: '/cart' },
-    ],
-  },
-]
+import NewsletterForm from './NewsletterForm.jsx'
+import StoreLink from './StoreLink.jsx'
 
 const wordmark = 'Circuit Harbor'
 const year = new Date().getFullYear()
 
 export default function Footer() {
-  const [newsletterMessage, setNewsletterMessage] = useState('')
+  const navigation = useNavigation()
+  // Managed in Shopify admin: Content > Menus and Settings > Policies.
+  const columns = [
+    { title: 'Explore', links: navigation?.footer },
+    { title: 'Policies', links: navigation?.policies },
+    { title: 'Account', links: navigation?.account },
+  ].filter(({ links }) => links?.length)
   const wordmarkRef = useRef(null)
   const inView = useInView(wordmarkRef, { once: true, margin: '0px 0px -10% 0px' })
 
-  function handleNewsletterSubmit(event) {
-    event.preventDefault()
-    setNewsletterMessage('Newsletter signup is coming soon.')
-  }
-
   return (
-    <footer className="border-t bg-card/40">
+    <footer className="border-t bg-ink">
       <div className="page-width pt-14 sm:pt-20">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Stay in the loop</h2>
             <p className="mt-3 max-w-[40ch] text-muted-foreground">New drops and restocks, straight to your inbox.</p>
-            <form onSubmit={handleNewsletterSubmit} className="mt-6 flex max-w-md gap-2">
-              <label htmlFor="newsletter-email" className="sr-only">Email address</label>
-              <Input
-                id="newsletter-email"
-                type="email"
-                name="newsletter_email"
-                placeholder="you@example.com"
-                className="h-12 rounded-full bg-background px-5"
-              />
-              <Button type="submit" size="lg" aria-label="Sign up for newsletter" className="shrink-0">
-                <span className="hidden sm:inline">Subscribe</span> <ArrowRight />
-              </Button>
-            </form>
-            {newsletterMessage && <p className="mt-3 text-sm text-muted-foreground" role="status">{newsletterMessage}</p>}
+            <NewsletterForm />
           </div>
 
-          <nav className="grid grid-cols-2 gap-8" aria-label="Footer">
+          <nav className="grid grid-cols-2 gap-8 sm:grid-cols-3" aria-label="Footer">
             {columns.map(({ title, links }) => (
               <div key={title}>
                 <h3 className="eyebrow">{title}</h3>
                 <ul className="mt-4 space-y-2.5">
-                  {links.map(({ label, to }) => (
-                    <li key={to}>
-                      <Link to={to} className="text-sm text-muted-foreground transition-colors hover:text-foreground">{label}</Link>
+                  {links.map(({ id, title: label, url }) => (
+                    <li key={id}>
+                      <StoreLink url={url} className="text-sm text-muted-foreground transition-colors hover:text-foreground">{label}</StoreLink>
                     </li>
                   ))}
                 </ul>

@@ -1,4 +1,4 @@
-export async function requestStorefront({ domain, token }, query, variables, signal) {
+export async function requestStorefront({ domain, token }, query, variables, signal, version = '2026-10') {
   const hostname = domain?.trim().toLowerCase()
   const accessToken = token?.trim()
   if (!hostname || !accessToken) {
@@ -8,7 +8,7 @@ export async function requestStorefront({ domain, token }, query, variables, sig
     throw new Error('Set the Shopify store domain to its .myshopify.com hostname.')
   }
 
-  const response = await fetch(`https://${hostname}/api/2026-10/graphql.json`, {
+  const response = await fetch(`https://${hostname}/api/${version}/graphql.json`, {
     method: 'POST',
     headers: {
       Accept: 'application/json',

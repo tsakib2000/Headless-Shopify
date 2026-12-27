@@ -18,7 +18,7 @@ function Row({ hidden = false }) {
 /** Infinite ticker of what the store carries. Pauses on hover and stops for reduced-motion users. */
 export default function Marquee() {
   return (
-    <section aria-label="What we carry" className="group my-14 overflow-hidden border-y bg-card/40 py-5 sm:my-20 sm:py-7">
+    <section aria-label="What we carry" className="group my-14 overflow-hidden border-y bg-ink py-5 sm:my-20 sm:py-7">
       <div className="flex w-max motion-safe:animate-[marquee_40s_linear_infinite] group-hover:[animation-play-state:paused]">
         <Row />
         <Row hidden />

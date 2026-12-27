@@ -1,0 +1,27 @@
+{%- comment -%}
+  Sends every visitor of the Online Store theme to the headless storefront.
+
+  Render it as the first element inside <head> of BOTH layout/theme.liquid and
+  layout/password.liquid:  {% render 'headless-redirect' %}
+
+  Checkout, order status and customer account pages do not use these layouts, so
+  they keep working. The theme editor and previews of other themes are left alone.
+{%- endcomment -%}
+{%- assign storefront_url = 'https://shopifyxreact.netlify.app' -%}
+{%- if theme.role == 'main' and request.design_mode == false -%}
+  <meta name="robots" content="noindex">
+  <script>
+    (function () {
+      var path = window.location.pathname.replace(/^\/[a-z]{2}(-[a-z]{2})?(?=\/|$)/i, '');
+      var product = path.match(/\/products\/([^/]+)/);
+      var target = '/';
+      if (product) target = '/products/' + product[1];
+      else if (/^\/search\/?$/.test(path)) target = '/shop' + window.location.search;
+      else if (/^\/(collections|pages|policies)(\/|$)/.test(path)) target = path;
+      else if (/^\/cart\/?$/.test(path)) target = '/cart';
+      else if (/^\/account(\/|$)/.test(path)) target = '/account';
+      window.location.replace({{ storefront_url | json }} + target);
+    })();
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url={{ storefront_url | escape }}"></noscript>
+{%- endif -%}

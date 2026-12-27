@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { Search } from 'lucide-react'
-import ProductCard, { ProductCardSkeleton } from '@/components/ProductCard.jsx'
+import ProductGrid, { ProductGridSkeleton } from '@/components/ProductGrid.jsx'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { fetchShopProducts } from '@/lib/shopify.js'
@@ -89,14 +89,12 @@ export default function ShopPage() {
         </div>
       )}
       {!catalog && !error && (
-        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4" role="status" aria-label="Loading products">
-          {Array.from({ length: 8 }, (_, index) => <li key={index}><ProductCardSkeleton /></li>)}
-        </ul>
+        <ProductGridSkeleton className="mt-10" />
       )}
 
       {catalog && (
         <>
-          <div className="sticky top-16 z-30 -mx-2 mt-8 flex flex-col gap-4 rounded-2xl border bg-background/80 p-2 backdrop-blur-xl lg:flex-row lg:items-center">
+          <div className="sticky top-(--header-height) z-30 -mx-2 mt-8 flex flex-col gap-4 rounded-2xl border bg-background/90 p-2 backdrop-blur-xl lg:flex-row lg:items-center">
             <label className="sr-only" htmlFor="catalog-search">Search products</label>
             <div className="relative w-full lg:max-w-sm">
             <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -126,29 +124,7 @@ export default function ShopPage() {
               ? 'No products are published to this storefront yet.'
               : `${results.length} ${results.length === 1 ? 'product' : 'products'}${results.length === 0 ? ' match your filters' : ''}`}
           </p>
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-            {results.map(({ id, handle, title, productType, featuredImage, priceRange, availableForSale }) => (
-              <li key={id}>
-                <Link
-                  aria-label={title}
-                  className="group block h-full rounded-2xl"
-                  state={{ shopSearch: search }}
-                  to={`/products/${encodeURIComponent(handle)}`}
-                >
-                  <ProductCard
-                    title={title}
-                    category={productType}
-                    imageUrl={featuredImage?.url}
-                    imageAlt={featuredImage?.altText}
-                    price={priceRange.minVariantPrice.amount}
-                    currency={priceRange.minVariantPrice.currencyCode}
-                    maxPrice={priceRange.maxVariantPrice.amount}
-                    soldOut={!availableForSale}
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ProductGrid products={results} linkState={{ shopSearch: search }} className="mt-4" />
           {products.length > 0 && results.length === 0 && (
             <div className="mt-4 rounded-3xl border bg-card p-8 text-center sm:p-12">
               <p className="text-muted-foreground">Try a different search or browse the full catalog.</p>

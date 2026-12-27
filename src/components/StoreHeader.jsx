@@ -1,30 +1,40 @@
-import { Search, ShoppingBag } from 'lucide-react'
-import { Link, NavLink, useLocation } from 'react-router'
+import { Search, ShoppingBag, UserRound } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { loginUrl, useAccount } from '@/account/useAccount.js'
 import { useCart } from '@/cart/useCart.js'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import BrandMark from './BrandMark.jsx'
+import HeaderMenu from './HeaderMenu.jsx'
 
-const shopLinks = [
-  { label: 'All tech', to: '/shop' },
-  { label: 'Phones', to: '/shop?category=phones', category: 'phones' },
-  { label: 'Drones', to: '/shop?category=drones', category: 'drones' },
-]
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false)
 
-const navLinkClass = (active) => cn(
-  'relative rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
-  active && 'bg-secondary text-foreground',
-)
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+
+  return scrolled
+}
 
 export default function StoreHeader() {
   const { cart, drawerNotice, openDrawer } = useCart()
-  const { pathname, search } = useLocation()
+  const scrolled = useScrolled()
+  const { signedIn } = useAccount()
   const quantity = cart?.totalQuantity ?? 0
-  const category = new URLSearchParams(search).get('category')?.toLowerCase() || undefined
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
-      <div className="page-width grid grid-cols-[1fr_auto] items-center gap-x-4 md:min-h-16 md:grid-cols-[1fr_auto_1fr]">
+    <header
+      className={cn(
+        'sticky top-0 z-40 h-(--header-height) border-b transition-[background-color,border-color,backdrop-filter] duration-300',
+        scrolled ? 'bg-ink/88 backdrop-blur-xl' : 'border-transparent bg-transparent',
+      )}
+    >
+      <div className="page-width grid grid-cols-[1fr_auto] items-center gap-x-4 md:h-full md:grid-cols-[1fr_auto_1fr]">
         <Link to="/" className="inline-flex w-fit items-center gap-2.5 py-3 md:py-0" aria-label="Circuit Harbor home">
           <BrandMark />
           <span className="font-display text-lg leading-none font-semibold tracking-[-0.04em] whitespace-nowrap">
@@ -33,29 +43,28 @@ export default function StoreHeader() {
         </Link>
 
         <nav
-          className="col-span-2 row-start-2 -mx-1 flex items-center gap-1 overflow-x-auto pb-2.5 md:col-span-1 md:col-start-2 md:row-start-1 md:mx-0 md:rounded-full md:border md:bg-card/60 md:p-1"
+          className="col-span-2 row-start-2 -mx-1 flex items-center gap-1 overflow-x-auto pb-2.5 md:col-span-1 md:col-start-2 md:row-start-1 md:mx-0 md:rounded-full md:border md:border-white/12 md:bg-white/5 md:p-1"
           aria-label="Main navigation"
         >
-          {shopLinks.map((link) => {
-            const active = pathname === '/shop' && link.category === category
-            return (
-              <Link key={link.to} to={link.to} className={navLinkClass(active)} aria-current={active ? 'page' : undefined}>
-                {link.label}
-              </Link>
-            )
-          })}
-          <NavLink to="/about" className={({ isActive }) => navLinkClass(isActive)}>About</NavLink>
+          <HeaderMenu />
         </nav>
 
         <div className="col-start-2 row-start-1 flex items-center gap-1.5 justify-self-end md:col-start-3">
-          <Button asChild variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
+          <Button asChild variant="ghost" size="icon" className="text-foreground/80 hover:bg-white/12! hover:text-foreground">
             <Link to="/shop#catalog-search" aria-label="Search products">
               <Search />
             </Link>
           </Button>
+          <Button asChild variant="ghost" className="px-2.5! text-foreground/80 hover:bg-white/12! hover:text-foreground sm:px-3!">
+            {signedIn ? (
+              <Link to="/account" aria-label="Your account"><UserRound /><span className="hidden sm:inline">Account</span></Link>
+            ) : (
+              <a href={loginUrl} aria-label="Log in"><UserRound /><span className="hidden sm:inline">Log in</span></a>
+            )}
+          </Button>
           <Button
             variant="outline"
-            className="gap-2 pr-2 pl-3.5"
+            className="gap-2 border-white/12! bg-white/5! pr-2 pl-3.5 hover:bg-white/12!"
             aria-label={`Cart, ${quantity} ${quantity === 1 ? 'item' : 'items'}`}
             aria-haspopup="dialog"
             aria-expanded={drawerNotice !== null}
